@@ -5,14 +5,18 @@
 <link rel="icon" href="data:,">
 <title>指尖靶场 · MotionPlay</title>
 <main>
-<header><svg width="35" height="32" viewBox="0 0 35 32" fill="#6affda"><path d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 5 14z"/></svg>MotionPlay <small>V0.3.1</small><label><input type="checkbox" id="perf"> 性能监控</label></header>
-<div class="heading"><h1>指尖靶场</h1><span>手枪手势训练</span></div>
+<header><svg width="35" height="32" viewBox="0 0 35 32" fill="#6affda"><path d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 5 14z"/></svg>MotionPlay <small>V0.4.0</small><label><input type="checkbox" id="perf"> 性能监控</label></header>
+<div class="heading"><h1>指尖靶场</h1><span>限时挑战 · 30 秒</span></div>
 <div class="grid">
 <article>
 <canvas id="field"></canvas>
-<div class="top"><i></i><span id="signal">等待开启</span><em>已发射　<b id="shots">0</b> 发</em></div>
+<div class="top"><i></i><span id="signal">等待开启</span><em id="timer">00:30</em><div class="stats">命中 <b id="hits">0</b> / <b id="shots">0</b>　得分 <b id="score">0</b></div></div>
 <div id="cue" role="status">开启摄像头后，举起一只手</div>
-<div id="metrics" hidden></div>
+<div id="clock"><div id="fill"></div></div>
+<div id="countdown" hidden></div>
+<section id="results" hidden>
+<small>本局结束</small><h2 id="final"></h2><p id="summary"></p>
+<button id="again">再来一局</button></section>
 </article>
 <aside>
 <h2>手部追踪 <small id="side">未锁定</small></h2>
@@ -22,19 +26,19 @@
 <path d="M80 58H62Q53 64 62 70H81M81 70H61Q55 79 65 82H80M55 47 60 61 43 71"/>
 <path stroke="#ffb456" d="M76 12Q94 17 91 33M84 26 91 34 99 27"/>
 </svg></div>
-<p>移动掌心瞄准。拇指弯到 30% 开一枪，伸回 20% 以内即可再次开火。</p>
+<p>先打中中央练习靶。拇指弯到 30% 开一枪，伸回 20% 以内复位。每靶 2 秒，命中 +100。</p>
 <button id="start">开启摄像头</button>
 <div class="row"><button id="unlock" disabled>重新开始</button><button id="hide" disabled>隐藏预览</button></div>
-<hr>
-<label>移动范围 <output id="amount">60%</output><input id="range" type="range" min="30" max="80" step="5" value="60"></label>
+<div id="metrics" hidden></div><hr>
+<label>活动框大小 <output id="amount">45%</output><input id="range" type="range" min="30" max="80" step="5" value="45"></label>
 <label>开枪音效<input type="checkbox" id="sound" checked></label><div class="phase">开火阈值 <output>30% · 27°</output></div>
 <label>弯曲程度 <output id="bend">—</output></label>
 <progress id="level" value="0" max="100"></progress>
-<label>防抖强度<select id="smooth"><option value="0">关闭</option><option value="55" selected>标准</option><option value="105">增强</option></select></label>
+<details id="tuning"><summary>识别设置</summary><label>防抖强度<select id="smooth"><option value="0">关闭</option><option value="55" selected>标准</option><option value="105">增强</option></select></label>
 <label>推理设备<select id="device"><option>CPU</option><option>GPU</option></select></label>
 <label>识别上限<select id="limit"><option value="60">60 FPS</option><option value="30">30 FPS</option><option value="15">15 FPS</option><option value="10">10 FPS</option></select></label>
 <label>实战输入宽度<select id="playWidth"><option value="480">480 px</option><option value="640">640 px</option><option value="360">360 px</option></select></label>
-</aside>
+</details></aside>
 </div>
 <details id="journal">
 <summary>识别日志　<small id="entries"></small></summary>

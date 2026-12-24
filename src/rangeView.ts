@@ -1,3 +1,4 @@
+import {geometry,contains,lifetime,type Effect,type GameState} from './game'
 import type {Aim} from './aim'
 const field=document.querySelector<HTMLCanvasElement>('#field')!
 const ctx=field.getContext('2d')!
@@ -53,27 +54,76 @@ function landscape(){
     g.fillStyle='#92e8ff';g.fillRect(x-2,y-2,4,4)
   }
 }
-export function paint(a:Aim,idle=false,flash?:{at:number,x:number,y:number}){
+function ring(radius:number,color:string,weight:number,fraction=1){
+  ctx.strokeStyle=color
+  ctx.lineWidth=weight
+  ctx.beginPath()
+  ctx.arc(0,0,radius,-Math.PI/2,Math.PI*(2*fraction-.5))
+  ctx.stroke()
+}
+function target(r:number,life:number,hot:boolean){
+  ctx.save()
+  const accent=hot?'#66ffce':'#ff694b'
+  ctx.shadowBlur=22;ctx.shadowColor=accent
+  ctx.fillStyle='#081a30'
+  ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill()
+  ctx.shadowBlur=0
+  ring(r*.94,'#fff2dc',r*.12)
+  ring(r*.76,accent,r*.24)
+  ring(r*.52,'#fff2dc',r*.18)
+  ring(r*.32,accent,r*.2)
+  ring(r*.11,'#fff2dc',r*.21)
+  ring(r+7,'#001a32aa',5)
+  ring(r+7,life<.25?'#ffbc45':'#a1fff0',3,life)
+  ctx.restore()
+}
+export function paint(a:Aim,idle=false,flash?:Effect,game?:GameState){
   if(field.clientWidth!==w || field.clientHeight!==h) landscape()
   ctx.drawImage(bg,0,0)
-  if(!a.point&&!a.ghost&&!idle) return
+  const {width,height,radius}=geometry(w,h)
   const p=a.point??a.ghost??{x:.5,y:.5}
   ctx.save()
   ctx.scale(field.width/w,field.height/h)
-  if(flash){
-    const t=Math.min(1,(performance.now()-flash.at)/280)
+  if(game && (game.stage==='practice'||game.stage==='playing')){
+    const practice=game.stage==='practice'
+    const r=radius*(practice?1.3:1)
     ctx.save()
-    ctx.translate(30+flash.x*(w-60),74+flash.y*(h-124))
+    ctx.translate(30+game.target.x*width,74+game.target.y*height)
+    target(r,practice?1:game.ttl/lifetime,!!a.point && contains(p,game.target,r,width,height))
+    ctx.restore()
+  }
+  if(flash){
+    const hit=flash.kind!=='miss'
+    const t=Math.min(1,(performance.now()-flash.at)/(hit?520:230))
+    ctx.save()
+    ctx.translate(30+flash.point.x*width,74+flash.point.y*height)
     ctx.globalAlpha=1-t
-    ctx.strokeStyle='#ffc171';ctx.lineWidth=3
-    ctx.beginPath();ctx.arc(0,0,11+t*40,0,Math.PI*2);ctx.stroke()
-    for(let i=0;i<8;i++){
-      ctx.rotate(Math.PI/4)
-      ctx.beginPath();ctx.moveTo(21+25*t,0);ctx.lineTo(35+28*t,0);ctx.stroke()
+    if(hit){
+      ring(radius*(1+t),'#b6ffed',3)
+      ctx.fillStyle='#fff'
+      ctx.textAlign='center'
+      ctx.font='bold 26px system-ui'
+      ctx.shadowColor='#081322';ctx.shadowBlur=5
+      ctx.fillText(flash.kind==='hit'?'+100':'命中',0,-radius*.55-35*t)
+      ctx.shadowBlur=0
+    }
+    for(let i=0;i<(hit?16:6);i++){
+      ctx.rotate(Math.PI/(hit?8:3))
+      ctx.fillStyle=i%2?'#ffd090':'#8cffdf'
+      const distance=hit?radius*(.7+t*(i%3+1)*.8):23+t*18
+      ctx.fillRect(distance,0,hit?12:6,hit?4:2)
     }
     ctx.restore()
   }
+  if((!a.point&&!a.ghost&&!idle) || game?.stage==='finished'){
+    ctx.restore()
+    return
+  }
   ctx.translate(30+p.x*(w-60),74+p.y*(h-124))
+  if(flash?.kind==='miss'){
+    const scale=1-.34*Math.sin(Math.PI*Math.min(1,(performance.now()-flash.at)/230))
+    ctx.scale(scale,scale)
+  }
   if(a.ghost) ctx.globalAlpha=.5
   ctx.strokeStyle=idle||a.ghost?'#c8e7f2':flash?'#ffc171':a.trigger?.armed?'#68ffda':'#e4f4ff'
   ctx.shadowColor='#03121e';ctx.shadowBlur=5;ctx.lineWidth=2.5

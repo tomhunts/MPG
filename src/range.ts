@@ -1,3 +1,4 @@
+import {game,duration,type Effect} from './game'
 import log from './recorder'
 import {settings} from './diagnostics'
 import {measure} from './trigger'
@@ -16,19 +17,39 @@ const level=el('level') as HTMLProgressElement
 const range=el('range') as HTMLInputElement
 const device=el('device') as HTMLSelectElement
 const preview=document.querySelector<HTMLElement>('.camera')!
-const idle={hint:'开启摄像头后，举起一只手'}
+const idle={hint:'开启摄像头，击中练习靶开始挑战'}
 let cue=guidance()
 const limit=el('limit') as HTMLSelectElement
 const playWidth=el('playWidth') as HTMLSelectElement
 const smooth=el('smooth') as HTMLSelectElement
-let shots=0,round=0
+const field=el('field')
+let match=game(),round=0
+function hud(){
+  const s=match.s
+  const text=(id:string,value:string)=>{if(el(id).textContent!==value)el(id).textContent=value}
+  text('shots',String(s.shots))
+  text('hits',String(s.hits))
+  text('score',String(s.score))
+  text('timer','00:'+String(Math.ceil(s.left/1000)).padStart(2,'0'))
+  el('timer').style.color=s.left<=5000?'#ffab72':'white'
+  el('fill').style.transform='scaleX('+s.left/duration+')'
+  el('countdown').hidden=s.stage!=='countdown' || s.paused
+  text('countdown',String(Math.ceil(s.delay/1000)))
+  el('results').hidden=s.stage!=='finished'
+  if(s.stage==='finished'){
+    text('final',s.score+' 分')
+    text('summary','命中 '+s.hits+' / '+s.shots+'　命中率 '+s.accuracy+'　过期 '+s.expired+' 靶')
+  }
+}
 let cancelFrames=()=>{}
-let flash:{at:number,x:number,y:number}|undefined
+let flash:Effect|undefined
 let cam:ReturnType<typeof capture>|undefined
 let job:ReturnType<typeof pipeline>|undefined
 let aim=aiming(),frame=0,backend='',after=0
 const failure='未能打开相机。请检查系统与浏览器权限，关闭占用相机的应用后重试。'
 function reset(){
+  match=game()
+  hud()
   flash=undefined
   after=performance.now()
   aim=aiming()
@@ -53,7 +74,7 @@ function stop(message=''){
   el('metrics').textContent='等待相机'
   document.querySelector('article')!.classList.remove('live','warning')
   start.textContent=message?'重试':'开启摄像头'
-  paint(idle,true);mirror(null,idle,0)
+  paint(idle,true,undefined,match.s);mirror(null,idle,0)
 }
 function run(){
   if(!cam || !cam.video.videoWidth) return
@@ -62,6 +83,8 @@ function run(){
   job?.close()
   after=performance.now()
   aim.pause('等待手部识别')
+  match.track(after,false,false)
+  let epoch=-1
   const video=cam.video
   const options=()=>settings(video.videoWidth,video.videoHeight,+playWidth.value,+limit.value)
   let input=options()
@@ -71,8 +94,9 @@ function run(){
   // One job at a time. On completion consume the latest waiting frame
   // immediately, without waiting for the next Canvas repaint.
   function submit(now:number){
-    if(document.hidden || video.readyState<2 || decoded===submitted || !job?.canAccept(now))return
+    if(match.s.stage==='finished' || document.hidden || video.readyState<2 || decoded===submitted || !job?.canAccept(now))return
     input=options()
+    epoch=match.s.epoch
     submitted=decoded
     sentAt=decodedAt
     void job.offer(video,now,input.width,input.height,input.hz)
@@ -102,6 +126,13 @@ function run(){
     const a=stale?aim.pause('识别延迟过高'):
       aim.update(result,time,+range.value/100,+smooth.value,input.width/input.height,now)
     if(a.reason && a.reason!=='正在确认回框'){drops++;reason=a.reason}
+    match.track(now,!!a.point,!!a.trigger?.armed)
+    const effect=a.trigger?.shot && a.point?
+      match.shoot(now,time,epoch,a.point,field.clientWidth,field.clientHeight):undefined
+    if(effect){
+      flash=effect
+      playShot()
+    }
     if(log.enabled){
       log.add({type:'frame',round,time,decodedAt:sentAt,receivedAt:now,inferenceMs:ms,stale,
         ...input,backend,camera:[video.videoWidth,video.videoHeight],
@@ -110,18 +141,16 @@ function run(){
           label:result.handedness[i]?.[0]?.categoryName,score:result.handedness[i]?.[0]?.score,
           points:points.map(p=>[p.x,p.y,p.z??null]),thumb:measure(points,input.width/input.height)
         })),
-        aim:a,trigger:aim.diagnostics(),shot:!!a.trigger?.shot})
-    }
-    if(a.trigger?.shot && a.point){
-      flash={at:now,...a.point}
-      playShot()
-      el('shots').textContent=String(++shots)
+        aim:a,trigger:aim.diagnostics(),shot:!!effect,outcome:effect?.kind,stage:match.s.stage,score:match.s.score,target:match.s.target,left:match.s.left})
     }
     submit(performance.now())
   })
   function tick(){
     const now=performance.now()
     const a=aim.read(now)
+    const s=match.s
+    match.track(now,!!a.point && !document.hidden,!!a.trigger?.armed)
+    hud()
     const update=(id:string,s:string)=>{if(el(id).textContent!==s)el(id).textContent=s}
     document.querySelector('article')!.classList.toggle('warning',!!a.warning)
     if(!a.point) flash=undefined
@@ -129,7 +158,9 @@ function run(){
     update('bend',a.trigger?.progress===undefined?'—':level.value+'% · '+a.trigger.angle?.toFixed(1)+'°')
     const warning=!!a.warning
     const hint=warning?'请将原手移回活动框内并保持稳定':backend.includes('加载')?'正在加载手部模型…':a.hint
-    update('cue',a.point?hint:cue(hint,now,warning))
+    const prompt=s.paused?'伸直拇指，准备开始或继续':s.stage==='practice'?
+      (a.trigger?.armed?'击中中央练习靶开始挑战':hint):s.stage==='countdown'?'准备 · 伸直拇指':hint
+    update('cue',a.point?prompt:cue(hint,now,warning))
     const state=a.warning?'请回到框内':a.ghost?'跟踪不稳 · 已停火':a.point?(a.trigger?.armed?'待发':'瞄准中'):a.side?'跟踪暂停':'等待手掌'
     update('signal',state)
     update('side',a.side?(a.side==='Left'?'左手':'右手'):'未锁定')
@@ -146,8 +177,8 @@ function run(){
         mirror(video,a,+range.value/100)
       }
     }
-    if(flash && now-flash.at>280) flash=undefined
-    paint(a,false,flash)
+    if(flash && now-flash.at>520) flash=undefined
+    paint(a,false,flash,s)
     renders++
     if(now-since>=1000){
       const fps=(n:number)=>Math.round(n*1000/(now-since))
@@ -166,8 +197,6 @@ function run(){
 start.onclick=async()=>{
   if(cam) return stop()
   log.add({type:'round',round:++round,time:performance.now()})
-  shots=0
-  el('shots').textContent='0'
   void enableSound()
   const session=capture(()=>{if(cam===session)stop(failure)},60)
   cam=session
@@ -179,12 +208,12 @@ start.onclick=async()=>{
   el('hand').style.display='none'
   run()
 }
-unlock.onclick=()=>{
+function restart(){
   reset()
   log.add({type:'round',round:++round,time:performance.now()})
-  shots=0
-  el('shots').textContent='0'
 }
+unlock.onclick=restart
+button('again').onclick=restart
 hide.onclick=()=>{
   preview.hidden=!preview.hidden
   hide.textContent=preview.hidden?'显示预览':'隐藏预览'
@@ -193,7 +222,7 @@ device.onchange=run
 range.oninput=()=>{el('amount').textContent=range.value+'%'}
 el('perf').onchange=()=>{el('metrics').hidden=!(el('perf') as HTMLInputElement).checked}
 window.addEventListener('pagehide',()=>stop())
-window.addEventListener('resize',()=>{if(!cam)paint(idle,true)})
-document.addEventListener('visibilitychange',()=>{after=performance.now();aim.pause('请重新举手')})
+window.addEventListener('resize',()=>{if(!cam)paint(idle,true,undefined,match.s)})
+document.addEventListener('visibilitychange',()=>{after=performance.now();aim.pause('请重新举手');match.track(after,false,false)})
 if(import.meta.hot)import.meta.hot.dispose(()=>stop())
 stop()

@@ -59,3 +59,20 @@ summary{cursor:pointer}
 #journal .row{flex-wrap:wrap}
 #journal button{width:auto;flex:1;min-width:100px}
 #metrics{max-width:94%;font-size:12px}
+.grid{align-items:start}
+article{height:clamp(430px,calc(100vh - 186px),810px);position:sticky;top:10px}
+.top{height:30px;inset:12px 19px auto}
+.stats{margin-left:auto;color:#b9ccdf;font-size:14px}
+.stats b,#shots{font:700 17px ui-monospace,monospace;color:white}
+#score{color:#71ffda;font-size:23px}
+#timer{position:absolute;left:50%;transform:translateX(-50%);font:bold 25px ui-monospace,monospace;color:white}
+#clock{position:absolute;top:51px;left:2%;width:96%;height:3px;background:#ffffff18}
+#fill{background:#63efd0;height:100%;transform-origin:left}
+#countdown{position:absolute;inset:32% 0 auto;text-align:center;font:bold clamp(70px,10vw,146px) system-ui;text-shadow:0 8px 25px #002b47;pointer-events:none}
+#results{position:absolute;inset:0;background:#06101ccc;text-align:center;backdrop-filter:blur(6px);padding-top:clamp(88px,18vh,196px)}
+#results h2{display:block;font-size:64px;color:#67ffdb}
+#results p{font-size:16px;color:#e6f3ff;margin:0 0 26px}
+#again{background:#6af5d2;color:#062424;font-weight:700;width:190px;padding:14px}
+#metrics{position:static;margin-top:12px;max-width:100%;white-space:pre-wrap}
+#tuning{margin-top:12px;font-size:14px}
+@media(max-width:800px){article{position:relative;top:0;height:56vh;min-height:330px}.top{font-size:11px;inset:10px 8px auto}.stats,.stats b,#shots,#score{font-size:12px}#timer{font-size:17px;left:43%}#results{padding-top:70px}}
