@@ -1,5 +1,5 @@
 {
-  "name":"motionplay","version":"0.3.0","private":true,"type":"module",
+  "name":"motionplay","version":"0.3.1","private":true,"type":"module",
   "scripts":{"dev":"node prepare.mjs && vite","build":"tsc --noEmit && node prepare.mjs --build && vite build","test":"node --test test/*.mjs"},
   "dependencies":{"@mediapipe/tasks-vision":"0.10.22-rc.20250304"},
   "devDependencies":{"typescript":"5.9.3","vite":"7.3.1"}

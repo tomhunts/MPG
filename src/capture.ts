@@ -1,4 +1,4 @@
-export function capture(onEnd:()=>void) {
+export function capture(onEnd:()=>void,preferredFps?:number) {
   const video = document.createElement('video')
   video.muted = video.playsInline = true
   let closed = false
@@ -11,7 +11,7 @@ export function capture(onEnd:()=>void) {
   }
   async function start(){
     stream = await navigator.mediaDevices.getUserMedia({
-      audio:false, video:{facingMode:'user',width:{ideal:1280},height:{ideal:720}}
+      audio:false, video:{frameRate:preferredFps?{ideal:preferredFps}:undefined,facingMode:'user',width:{ideal:1280},height:{ideal:720}}
     })
     if(closed) return stop()
     stream.getVideoTracks()[0].addEventListener('ended',onEnd,{once:true})

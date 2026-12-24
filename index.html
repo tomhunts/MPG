@@ -5,12 +5,12 @@
 <link rel="icon" href="data:,">
 <title>指尖靶场 · MotionPlay</title>
 <main>
-<header><svg width="35" height="32" viewBox="0 0 35 32" fill="#6affda"><path d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 5 14z"/></svg>MotionPlay <small>V0.3.0</small><label><input type="checkbox" id="perf"> 性能监控</label></header>
-<div class="heading"><h1>指尖靶场</h1><span>单手瞄准训练</span></div>
+<header><svg width="35" height="32" viewBox="0 0 35 32" fill="#6affda"><path d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 5 14z"/></svg>MotionPlay <small>V0.3.1</small><label><input type="checkbox" id="perf"> 性能监控</label></header>
+<div class="heading"><h1>指尖靶场</h1><span>手枪手势训练</span></div>
 <div class="grid">
 <article>
 <canvas id="field"></canvas>
-<div class="top"><i></i><span id="signal">等待开启</span><em>RANGE　01</em></div>
+<div class="top"><i></i><span id="signal">等待开启</span><em>已发射　<b id="shots">0</b> 发</em></div>
 <div id="cue" role="status">开启摄像头后，举起一只手</div>
 <div id="metrics" hidden></div>
 </article>
@@ -18,18 +18,29 @@
 <h2>手部追踪 <small id="side">未锁定</small></h2>
 <div class="camera"><canvas id="preview" width="480" height="270"></canvas>
 <svg id="hand" viewBox="0 0 120 112" fill="none" stroke="#65ddc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-<path d="M50 100Q25 82 18 54Q19 46 26 50L40 65V24Q45 15 50 24L52 51V13Q58 5 63 13L64 50V19Q70 12 75 20L76 53 81 33Q87 27 91 36L87 73Q86 88 74 100Z"/>
-<circle cx="62" cy="71" r="10"/><circle cx="62" cy="71" r="2"/>
+<path d="M43 103 39 74 21 60Q15 52 24 48L40 52 56 46 54 14Q60 5 67 15L74 42H106Q116 49 106 55L80 58Q89 63 82 70Q89 76 79 84L73 102Z"/>
+<path d="M80 58H62Q53 64 62 70H81M81 70H61Q55 79 65 82H80M55 47 60 61 43 71"/>
+<path stroke="#ffb456" d="M76 12Q94 17 91 33M84 26 91 34 99 27"/>
 </svg></div>
-<p>掌心朝向镜头，左右手均可。移动手掌，让准星依次到达四角。</p>
+<p>移动掌心瞄准。拇指弯到 30% 开一枪，伸回 20% 以内即可再次开火。</p>
 <button id="start">开启摄像头</button>
-<div class="row"><button id="unlock" disabled>重新选手</button><button id="hide" disabled>隐藏预览</button></div>
+<div class="row"><button id="unlock" disabled>重新开始</button><button id="hide" disabled>隐藏预览</button></div>
 <hr>
 <label>移动范围 <output id="amount">60%</output><input id="range" type="range" min="30" max="80" step="5" value="60"></label>
+<label>开枪音效<input type="checkbox" id="sound" checked></label><div class="phase">开火阈值 <output>30% · 27°</output></div>
+<label>弯曲程度 <output id="bend">—</output></label>
+<progress id="level" value="0" max="100"></progress>
 <label>防抖强度<select id="smooth"><option value="0">关闭</option><option value="55" selected>标准</option><option value="105">增强</option></select></label>
 <label>推理设备<select id="device"><option>CPU</option><option>GPU</option></select></label>
+<label>识别上限<select id="limit"><option value="60">60 FPS</option><option value="30">30 FPS</option><option value="15">15 FPS</option><option value="10">10 FPS</option></select></label>
+<label>实战输入宽度<select id="playWidth"><option value="480">480 px</option><option value="640">640 px</option><option value="360">360 px</option></select></label>
 </aside>
 </div>
+<details id="journal">
+<summary>识别日志　<small id="entries"></small></summary>
+<p>仅在开启后记录手部关键点与判定数据，保留最近 3600 条。仅存本页内存，不录视频，不上传。刷新前请导出。</p>
+<div class="row"><button id="record">开始记录</button><button id="mark">标记问题</button><button id="export">导出 JSON</button><button id="clearLog">清空</button></div>
+</details>
 <footer>画面仅在本机处理，不保存视频。<span>缩小移动范围，手移动更短距离即可到达边缘。</span></footer>
 </main>
 <script type="module" src="/src/range.ts"></script>

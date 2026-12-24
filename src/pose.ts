@@ -55,5 +55,5 @@ export function pipeline(kind:Kind,device:string,onState:(s:string)=>void,
       console.warn(error)
     }
   }
-  return {offer,close(){closed=true;clearTimeout(timer);worker.terminate()}}
+  return {offer,canAccept:(now:number)=>ready && !busy && !closed && now>=next-2,close(){closed=true;clearTimeout(timer);worker.terminate()}}
 }
