@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>MotionPlay · 双拳套实验室</title>
+<main>
+<header><span>◢◢</span> MotionPlay <small>LAB　/　V0.1</small></header>
+<div class="title"><h1>双拳套实验室</h1><label><input type="checkbox" checked> 骨架调试</label></div>
+<article>
+<canvas width="1280" height="720"></canvas>
+<aside>跟踪 <strong>—</strong>　 推理 <b>—</b> FPS</aside>
+<section>
+<svg viewBox="0 0 300 144" aria-hidden="true">
+<defs>
+<g id="mitt" stroke="#0d1b29" stroke-width="4" stroke-linejoin="round">
+<rect x="35" y="92" width="69" height="33" rx="9"/>
+<path d="M35 102Q10 77 18 43Q23 15 62 15Q102 15 103 46L102 60Q126 48 123 70Q120 91 99 102Z"/>
+<path fill="none" d="M102 60L88 74M41 34Q50 27 65 28M51 113H88"/>
+</g></defs>
+<use href="#mitt" fill="#58f5dc" transform="rotate(-14 70 70)"/>
+<use href="#mitt" fill="#ff9269" transform="translate(300 0) scale(-1 1) rotate(-14 70 70)"/>
+<g fill="#091627" font-size="32" font-weight="900"><text x="50" y="75">L</text><text x="226" y="75">R</text></g>
+</svg>
+<h2>举起双手，试试拳套跟随</h2>
+<p>开启后请让肩膀、双手和髋部入镜</p>
+</section>
+<footer><i>L</i> 左手　 <i>R</i> 右手</footer>
+</article>
+<div class="controls"><output aria-live="polite">相机未开启</output><button>开启摄像头</button></div>
+<p>视频仅在本机处理，不上传或保存。</p>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</html>

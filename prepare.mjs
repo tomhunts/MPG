@@ -1,0 +1,15 @@
+import {cpSync,existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {createHash} from 'node:crypto'
+cpSync('node_modules/@mediapipe/tasks-vision/wasm','public/wasm',{recursive:true})
+for(const [name,model,hash] of [
+  ['pose','pose_landmarker/pose_landmarker_lite','59929e1d1ee95287735ddd833b19cf4ac46d29bc7afddbbf6753c459690d574a'],
+  ['hand','hand_landmarker/hand_landmarker','fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1']
+]){
+  const path='public/'+name+'.task'
+  const data=existsSync(path)?readFileSync(path):Buffer.from(await (await fetch(
+    'https://storage.googleapis.com/mediapipe-models/'+model+'/float16/1/'+model.split('/')[1]+'.task'
+  )).arrayBuffer())
+  if(createHash('sha256').update(data).digest('hex')!==hash)
+    throw Error('模型校验失败，请检查网络并移除 '+path+' 后重试')
+  if(!existsSync(path)) writeFileSync(path,data)
+}
