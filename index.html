@@ -5,11 +5,12 @@
 <link rel="icon" href="data:,">
 <title>MotionPlay · 双拳套实验室</title>
 <main>
-<header><span>◢◢</span> MotionPlay <small>LAB　/　V0.1</small></header>
+<header><span>◢◢</span> MotionPlay <small>LAB　/　V0.1.1</small></header>
 <div class="title"><h1>双拳套实验室</h1><label><input type="checkbox" checked> 骨架调试</label></div>
+<div class="lab"><div>
 <article>
 <canvas width="1280" height="720"></canvas>
-<aside>跟踪 <strong>—</strong>　 推理 <b>—</b> FPS</aside>
+<aside>跟踪 <strong>—</strong>　 渲染 <b>—</b> FPS</aside>
 <section>
 <svg viewBox="0 0 300 144" aria-hidden="true">
 <defs>
@@ -29,6 +30,18 @@
 </article>
 <div class="controls"><output aria-live="polite">相机未开启</output><button>开启摄像头</button></div>
 <p>视频仅在本机处理，不上传或保存。</p>
+</div>
+<div class="panel">
+<h3>性能监控 <small>LIVE</small></h3>
+<div id="metrics"></div>
+<h3>识别设置</h3>
+<label>模式<select id="mode"><option value="both">人体 + 双手</option><option value="hand">双手</option><option value="pose">人体</option><option value="camera">纯摄像头</option></select></label>
+<label>推理设备<select id="device"><option>CPU</option><option>GPU</option></select></label>
+<label>输入宽度<select id="width"><option>640</option><option>480</option><option>960</option><option>1280</option></select></label>
+<label>人体上限<select id="pose"><option>10</option><option>5</option><option>15</option><option>20</option><option>30</option></select></label>
+<label>双手上限<select id="hand"><option>30</option><option>20</option><option>15</option><option>10</option><option>5</option></select></label>
+<p>频率单位为 FPS。输入宽度不影响预览，实际推理设备见上方。</p>
+</div></div>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </html>

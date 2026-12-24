@@ -53,3 +53,17 @@ test('two hands may cross and change detection order',()=>{
   assert.equal(points[5].x,.25)
   assert.equal(track(body(),hands(['Left',.25],['Right',.25,.9])).points[5],null)
 })
+
+import {combine} from '../src/mapping.ts'
+test('independent results expire separately, pose-only wrists never replace missed hands in combined mode',()=>{
+  const state=combine()
+  state.pose(body(),0)
+  assert.equal(state.read('pose',1).tracking,'ok')
+  assert.equal(state.read('both',1).points[4],null)
+  state.hand(hands(['Left',.75],['Right',.25]),300)
+  assert.equal(state.read('both',301).tracking,'ok')
+  assert.equal(state.read('both',510).tracking,'partial')
+  assert.equal(state.read('hand',510).tracking,'ok')
+  assert.equal(state.read('both',801).tracking,'lost')
+  assert.equal(state.read('camera',801).tracking,'—')
+})

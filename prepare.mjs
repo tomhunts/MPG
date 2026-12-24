@@ -13,3 +13,10 @@ for(const [name,model,hash] of [
     throw Error('模型校验失败，请检查网络并移除 '+path+' 后重试')
   if(!existsSync(path)) writeFileSync(path,data)
 }
+
+// Classic workers allow MediaPipe's WASM loader to use importScripts.
+import ts from 'typescript'
+cpSync('node_modules/@mediapipe/tasks-vision/vision_bundle.mjs','public/vision.mjs')
+writeFileSync('public/inference.js',ts.transpileModule(readFileSync('src/inference.ts','utf8'),{
+  compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext}
+}).outputText)

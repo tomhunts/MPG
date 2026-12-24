@@ -54,3 +54,29 @@ export function handTracker(){
     return {points,tracking,fingers}
   }
 }
+
+export function combine(){
+  const track=handTracker()
+  let hands=track([],{landmarks:[],handedness:[]})
+  let body=mapPose()
+  let bt=-Infinity,ht=-Infinity
+  return {
+    pose(raw:Landmark[],time:number){body=mapPose(raw);bt=time},
+    hand(raw:Hands,time:number){
+      if(time-ht>500) track([],{landmarks:[],handedness:[]})
+      hands=track([],raw)
+      ht=time
+    },
+    read(mode:string,time:number){
+      const points=time-bt<500?body.points.slice():mapPose().points
+      const fingers=time-ht<500?hands.fingers:[null,null]
+      if(mode!=='pose'){
+        points[4]=fingers[0]?.[0]??null
+        points[5]=fingers[1]?.[0]??null
+      }
+      const required=mode==='hand'?points.slice(4,6):points
+      const tracking=mode==='camera'?'—':required.every(Boolean)?'ok':required.some(Boolean)?'partial':'lost'
+      return {points,fingers,tracking}
+    }
+  }
+}

@@ -1,20 +1,59 @@
-import {FilesetResolver, PoseLandmarker, HandLandmarker} from '@mediapipe/tasks-vision'
-
-export async function createPose(){
-  const files = await FilesetResolver.forVisionTasks('/wasm')
-  const model = await PoseLandmarker.createFromOptions(files,{
-    baseOptions:{modelAssetPath:'/pose.task'},runningMode:'VIDEO',numPoses:1
-  })
-  const hands = await HandLandmarker.createFromOptions(files,{
-    baseOptions:{modelAssetPath:'/hand.task'},runningMode:'VIDEO',numHands:2,
-    minHandDetectionConfidence:.35
-  }).catch(error=>{model.close(); throw error})
-  let last = -1
-  function latest(video:HTMLVideoElement,time:number){
-    // Synchronous pull: no queued frames. Read only the latest decoded image after each inference.
-    if(video.readyState < 2 || video.currentTime === last) return
-    last = video.currentTime
-    return {body:model.detectForVideo(video,time).landmarks[0] ?? [],hands:hands.detectForVideo(video,time)}
+type Kind='pose'|'hand'
+export function pipeline(kind:Kind,device:string,onState:(s:string)=>void,
+  onResult:(data:{result:any,time:number,ms:number})=>void){
+  let timer=0
+  let arm=()=>{}
+  let worker:Worker
+  let ready=false,busy=false,next=0,closed=false
+  function run(target:string){
+    onState(target+' 加载中')
+    const active=worker=new Worker('/inference.js')
+    function fail(error:unknown){
+      if(closed || active!==worker) return
+      clearTimeout(timer)
+      console.warn(kind,target,error)
+      ready=busy=false
+      active.terminate()
+      if(target==='GPU') run('CPU')
+      else onState('加载或推理失败')
+    }
+    arm=()=>{
+      if(target==='GPU') timer=window.setTimeout(()=>fail('GPU 响应超时'),5000)
+    }
+    arm()
+    active.onerror=fail
+    active.onmessage=({data})=>{
+      if(closed || active!==worker) return
+      clearTimeout(timer)
+      if(data.error) return fail(data.error)
+      if(data.ready){
+        ready=true
+        onState(device!==target?'CPU 回退':target)
+      }else{
+        busy=false
+        onResult(data)
+      }
+    }
+    active.postMessage({kind,device:target})
   }
-  return {latest,close:()=>{hands.close();model.close()}}
+  run(device)
+  // One in-flight frame per detector. Missed deadlines never build up a queue.
+  async function offer(video:HTMLVideoElement,time:number,width:number,height:number,hz:number){
+    if(!ready || busy || closed || time<next-2) return
+    const interval=1000/hz
+    next=Math.max(next+interval,time+interval*.5)
+    busy=true
+    const active=worker
+    try{
+      const bitmap=await createImageBitmap(video,{resizeWidth:width,resizeHeight:height,resizeQuality:'low'})
+      if(closed || active!==worker) return bitmap.close()
+      arm()
+      active.postMessage({bitmap,time},[bitmap])
+    }catch(error){
+      busy=false
+      if(!closed) onState('取帧失败')
+      console.warn(error)
+    }
+  }
+  return {offer,close(){closed=true;clearTimeout(timer);worker.terminate()}}
 }

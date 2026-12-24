@@ -24,3 +24,13 @@ button{flex:none;background:#58f5dc;color:#081822;font:bold 16px system-ui;borde
 button:hover{background:#96ffed}
 button,label,input{cursor:pointer}
 @media(max-width:650px){canvas{min-height:320px}.controls{flex-direction:column}button{width:100%}main>p{text-align:center}}
+main{width:min(95%,1360px)}
+.lab{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px}
+.panel{background:#111c2c;border:1px solid #334458;border-radius:18px;padding:18px}
+.panel label,.metric,h3{display:flex;justify-content:space-between;align-items:center;gap:5px;margin:0 0 10px}
+.panel label,.metric,.panel p{font-size:13px}
+.panel small,.metric span{color:#58f5dc;font:13px monospace}
+#metrics{color:#b6c5dc;border-bottom:1px solid #334458;margin-bottom:14px;padding-bottom:4px}
+select{background:#1c2b40;color:white;border:1px solid #40516a;border-radius:7px;padding:6px;width:130px}
+select:disabled{opacity:.4}
+@media(max-width:920px){.lab{grid-template-columns:1fr}}

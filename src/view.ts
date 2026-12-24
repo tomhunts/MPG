@@ -32,7 +32,7 @@ export function draw(video:HTMLVideoElement,{points,fingers}:ReturnType<ReturnTy
       ctx.stroke()
     }
     points.forEach((p,i)=>{
-      if(!p || i===4 || i===5) return
+      if(!p || ((i===4 || i===5) && fingers[i-4])) return
       ctx.beginPath()
       ctx.arc(p.x*w,p.y*h,r*.17,0,2*Math.PI)
       ctx.fillStyle='#142134'
@@ -45,7 +45,7 @@ export function draw(video:HTMLVideoElement,{points,fingers}:ReturnType<ReturnTy
   }
   for(const side of [0,1]){
     const wrist=points[4+side], shoulder=points[side]
-    if(!wrist) continue
+    if(!wrist || !fingers[side]) continue
     const raised=shoulder && wrist.y<shoulder.y
     const color=side?'#ff9269':'#58f5dc'
     ctx.save()
