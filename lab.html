@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>MotionPlay · 动作实验室</title>
+<main>
+<header><span>◢◢</span> MotionPlay <small>LAB　/　V0.2.0</small></header>
+<div class="title"><h1>动作实验室</h1><label><input type="checkbox" checked> 骨架调试</label></div>
+<div class="lab"><div>
+<article>
+<canvas width="1280" height="720"></canvas>
+<aside>跟踪 <strong>—</strong>　 渲染 <b>—</b> FPS</aside>
+<section>
+<svg viewBox="0 0 300 144" aria-hidden="true">
+<defs>
+<g id="mitt" stroke="#0d1b29" stroke-width="4" stroke-linejoin="round">
+<rect x="35" y="92" width="69" height="33" rx="9"/>
+<path d="M35 102Q10 77 18 43Q23 15 62 15Q102 15 103 46L102 60Q126 48 123 70Q120 91 99 102Z"/>
+<path fill="none" d="M102 60L88 74M41 34Q50 27 65 28M51 113H88"/>
+</g></defs>
+<use href="#mitt" fill="#58f5dc" transform="rotate(-14 70 70)"/>
+<use href="#mitt" fill="#ff9269" transform="translate(300 0) scale(-1 1) rotate(-14 70 70)"/>
+<g fill="#091627" font-size="32" font-weight="900"><text x="50" y="75">L</text><text x="226" y="75">R</text></g>
+</svg>
+<h2>站好后，跟随提示完成校准</h2>
+<p>留出伸展空间，让肩膀、双手和髋部入镜</p>
+</section>
+<footer><i>L</i> 左手　 <i>R</i> 右手</footer>
+<div id="cue" hidden></div>
+</article>
+<div class="controls"><output aria-live="polite">相机未开启</output><button>开启摄像头</button></div>
+<div class="panel motion">
+<h3>动作监控 <small id="phase">等待开启</small></h3>
+<progress max="1" value="0"></progress>
+<div class="dashboard"><div><canvas id="map" width="320" height="160"></canvas><p>个人活动范围 · 肩宽 / 秒</p><div id="speed"></div></div>
+<div><div id="counts"></div><p>双挥、双举同时计入左右手</p></div>
+<div><small>最近动作</small><div id="history"></div></div></div>
+<div class="tools"><button id="recal" disabled>重新校准</button><button id="zero" disabled>清空记录</button></div>
+</div>
+<p>视频仅在本机处理，不上传或保存。</p>
+</div>
+<div class="panel">
+<h3>性能监控 <small>LIVE</small></h3>
+<div id="metrics"></div>
+<h3>识别设置</h3>
+<label>模式<select id="mode"><option value="both">人体 + 双手</option><option value="hand">双手</option><option value="pose">人体</option><option value="camera">纯摄像头</option></select></label>
+<label>推理设备<select id="device"><option>CPU</option><option>GPU</option></select></label>
+<label>输入宽度<select id="width"><option>640</option><option>480</option><option>960</option><option>1280</option></select></label>
+<label>人体上限<select id="pose"><option>10</option><option>5</option><option>15</option><option>20</option><option>30</option></select></label>
+<label>双手上限<select id="hand"><option>30</option><option>20</option><option>15</option><option>10</option><option>5</option></select></label>
+<p>频率单位为 FPS。输入宽度不影响预览，实际推理设备见上方。</p>
+</div></div>
+</main>
+<script type="module" src="/src/main.ts"></script>
+</html>

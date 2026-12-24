@@ -3,45 +3,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="data:,">
-<title>MotionPlay · 双拳套实验室</title>
+<title>指尖靶场 · MotionPlay</title>
 <main>
-<header><span>◢◢</span> MotionPlay <small>LAB　/　V0.1.1</small></header>
-<div class="title"><h1>双拳套实验室</h1><label><input type="checkbox" checked> 骨架调试</label></div>
-<div class="lab"><div>
+<header><svg width="35" height="32" viewBox="0 0 35 32" fill="#6affda"><path d="M0 27 11 5h7L7 27zm11 0L22 5h7L18 27zm11 0 7-14 5 14z"/></svg>MotionPlay <small>V0.3.0</small><label><input type="checkbox" id="perf"> 性能监控</label></header>
+<div class="heading"><h1>指尖靶场</h1><span>单手瞄准训练</span></div>
+<div class="grid">
 <article>
-<canvas width="1280" height="720"></canvas>
-<aside>跟踪 <strong>—</strong>　 渲染 <b>—</b> FPS</aside>
-<section>
-<svg viewBox="0 0 300 144" aria-hidden="true">
-<defs>
-<g id="mitt" stroke="#0d1b29" stroke-width="4" stroke-linejoin="round">
-<rect x="35" y="92" width="69" height="33" rx="9"/>
-<path d="M35 102Q10 77 18 43Q23 15 62 15Q102 15 103 46L102 60Q126 48 123 70Q120 91 99 102Z"/>
-<path fill="none" d="M102 60L88 74M41 34Q50 27 65 28M51 113H88"/>
-</g></defs>
-<use href="#mitt" fill="#58f5dc" transform="rotate(-14 70 70)"/>
-<use href="#mitt" fill="#ff9269" transform="translate(300 0) scale(-1 1) rotate(-14 70 70)"/>
-<g fill="#091627" font-size="32" font-weight="900"><text x="50" y="75">L</text><text x="226" y="75">R</text></g>
-</svg>
-<h2>举起双手，试试拳套跟随</h2>
-<p>开启后请让肩膀、双手和髋部入镜</p>
-</section>
-<footer><i>L</i> 左手　 <i>R</i> 右手</footer>
+<canvas id="field"></canvas>
+<div class="top"><i></i><span id="signal">等待开启</span><em>RANGE　01</em></div>
+<div id="cue" role="status">开启摄像头后，举起一只手</div>
+<div id="metrics" hidden></div>
 </article>
-<div class="controls"><output aria-live="polite">相机未开启</output><button>开启摄像头</button></div>
-<p>视频仅在本机处理，不上传或保存。</p>
-</div>
-<div class="panel">
-<h3>性能监控 <small>LIVE</small></h3>
-<div id="metrics"></div>
-<h3>识别设置</h3>
-<label>模式<select id="mode"><option value="both">人体 + 双手</option><option value="hand">双手</option><option value="pose">人体</option><option value="camera">纯摄像头</option></select></label>
+<aside>
+<h2>手部追踪 <small id="side">未锁定</small></h2>
+<div class="camera"><canvas id="preview" width="480" height="270"></canvas>
+<svg id="hand" viewBox="0 0 120 112" fill="none" stroke="#65ddc6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M50 100Q25 82 18 54Q19 46 26 50L40 65V24Q45 15 50 24L52 51V13Q58 5 63 13L64 50V19Q70 12 75 20L76 53 81 33Q87 27 91 36L87 73Q86 88 74 100Z"/>
+<circle cx="62" cy="71" r="10"/><circle cx="62" cy="71" r="2"/>
+</svg></div>
+<p>掌心朝向镜头，左右手均可。移动手掌，让准星依次到达四角。</p>
+<button id="start">开启摄像头</button>
+<div class="row"><button id="unlock" disabled>重新选手</button><button id="hide" disabled>隐藏预览</button></div>
+<hr>
+<label>移动范围 <output id="amount">60%</output><input id="range" type="range" min="30" max="80" step="5" value="60"></label>
+<label>防抖强度<select id="smooth"><option value="0">关闭</option><option value="55" selected>标准</option><option value="105">增强</option></select></label>
 <label>推理设备<select id="device"><option>CPU</option><option>GPU</option></select></label>
-<label>输入宽度<select id="width"><option>640</option><option>480</option><option>960</option><option>1280</option></select></label>
-<label>人体上限<select id="pose"><option>10</option><option>5</option><option>15</option><option>20</option><option>30</option></select></label>
-<label>双手上限<select id="hand"><option>30</option><option>20</option><option>15</option><option>10</option><option>5</option></select></label>
-<p>频率单位为 FPS。输入宽度不影响预览，实际推理设备见上方。</p>
-</div></div>
+</aside>
+</div>
+<footer>画面仅在本机处理，不保存视频。<span>缩小移动范围，手移动更短距离即可到达边缘。</span></footer>
 </main>
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/range.ts"></script>
 </html>

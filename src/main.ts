@@ -3,6 +3,7 @@ import {pipeline} from './pose'
 import {combine} from './mapping'
 import {draw,clear} from './view'
 import './style.css'
+import {lab} from './motionDebug'
 
 const button=document.querySelector('button')!
 const debug=document.querySelector('input')!
@@ -19,6 +20,7 @@ function stop(message='相机已关闭'){
   camera?.stop()
   camera=undefined
   dispose()
+  lab.reset(false)
   reset()
   clear()
   empty.hidden=false
@@ -70,6 +72,7 @@ function configure(){
   reset()
   cancelAnimationFrame(frame)
   const video=camera.video
+  lab.reset(selected==='both')
   const state=combine()
   const w=Math.min(+width.value,video.videoWidth),h=Math.round(w*video.videoHeight/video.videoWidth)
   fields[0].textContent=video.videoWidth+'×'+video.videoHeight+' / '+(active.length?w+'×'+h:'—')
@@ -110,6 +113,7 @@ function configure(){
     if(status.textContent!==current.tracking) status.textContent=current.tracking
     const begin=performance.now()
     draw(video,current,debug.checked)
+    if(selected==='both') lab.render(current,time,debug.checked)
     stats.render.total+=performance.now()-begin
     stats.render.count++
     if(time-since>=1000){

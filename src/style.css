@@ -34,3 +34,17 @@ main{width:min(95%,1360px)}
 select{background:#1c2b40;color:white;border:1px solid #40516a;border-radius:7px;padding:6px;width:130px}
 select:disabled{opacity:.4}
 @media(max-width:920px){.lab{grid-template-columns:1fr}}
+#cue{position:absolute;bottom:10%;left:50%;transform:translateX(-50%);text-align:center;width:max-content;max-width:94%;border-radius:12px;background:#071120eb;color:#caffe9;font-weight:650;font-size:clamp(15px,1.7vw,24px);padding:10px 18px;pointer-events:none}
+.motion{margin:14px 0}
+.motion small{letter-spacing:0}
+progress{display:block;width:100%;accent-color:#58f5dc;height:7px;margin-bottom:14px}
+.dashboard{display:grid;grid-template-columns:1.15fr 1.25fr 1fr;gap:18px;font:14px/1.8 monospace}
+#map{min-height:0;background:#081220;border-radius:10px}
+#counts{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#counts div{background:#1b2a40;text-align:center;border-radius:6px;padding:3px}
+#history{white-space:pre-line;color:#cfdaea}
+.tools{display:flex;gap:10px;margin-top:10px}
+.tools button{background:#22344c;color:#ddf4ff;padding:9px 14px;font-size:14px;width:auto}
+.tools button:disabled{opacity:.45;cursor:default}
+.tools button:enabled:hover{background:#30516b}
+@media(max-width:650px){.dashboard{grid-template-columns:1fr 1fr}.dashboard>div:first-child{grid-column:1/-1}#map{max-height:140px}#cue{bottom:19%}}

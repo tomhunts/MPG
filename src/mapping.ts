@@ -76,7 +76,7 @@ export function combine(){
       }
       const required=mode==='hand'?points.slice(4,6):points
       const tracking=mode==='camera'?'—':required.every(Boolean)?'ok':required.some(Boolean)?'partial':'lost'
-      return {points,fingers,tracking}
+      return {points,fingers,tracking,bt,ht}
     }
   }
 }
